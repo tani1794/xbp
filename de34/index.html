@@ -8,6 +8,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Serif+JP:wght@200;300;400&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+  <noscript>
+    <style>
+      .reveal { opacity: 1 !important; transform: none !important; }
+    </style>
+  </noscript>
   <style>
     :root {
       --ivory:    #F6F4EF;
@@ -105,7 +110,8 @@
       opacity: 0; transform: translateY(32px);
       transition: opacity 1.1s cubic-bezier(0.16,1,0.3,1), transform 1.1s cubic-bezier(0.16,1,0.3,1);
     }
-    .reveal.show { opacity: 1; transform: translateY(0); }
+    /* 判定はセクションの外枠（.container）1つで行い、中身は遅延クラスで順番に出す */
+    .is-revealed .reveal { opacity: 1; transform: translateY(0); }
     .reveal-d1 { transition-delay: 0.12s; }
     .reveal-d2 { transition-delay: 0.26s; }
     .reveal-d3 { transition-delay: 0.42s; }
@@ -137,11 +143,6 @@
     @keyframes shimmer {
       0% { background-position: 200% center; }
       100% { background-position: -200% center; }
-    }
-    .hero-desc {
-      font-weight: 200; font-size: clamp(0.9rem, 1.5vw, 1.05rem);
-      color: var(--graphite); max-width: 580px; margin: 0 auto 44px;
-      line-height: 1.9; letter-spacing: 0.04em;
     }
     .hero-buttons {
       display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;
@@ -190,13 +191,9 @@
       font-family: 'Cormorant Garamond', serif;
       font-size: clamp(2.1rem, 4vw, 3.6rem);
       font-weight: 300; letter-spacing: -0.01em; line-height: 1.1;
-      margin-bottom: 14px; transition: transform 0.5s cubic-bezier(0.16,1,0.3,1);
+      margin-bottom: 44px; transition: transform 0.5s cubic-bezier(0.16,1,0.3,1);
     }
     .section-heading em { font-style: italic; color: var(--graphite); }
-    .section-body {
-      font-size: 0.88rem; color: var(--graphite); max-width: 660px;
-      margin-bottom: 44px; line-height: 1.9; font-weight: 200;
-    }
 
     .glass-panel {
       background: var(--glass-bg);
@@ -213,24 +210,32 @@
       display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 18px;
     }
+    /* 外枠：カーソル判定専用。動かさないので、カーソルの下から逃げない */
     .card {
+      position: relative; display: flex;
+      perspective: 900px;
+    }
+    /* 内側：見た目と傾き（JS が requestAnimationFrame で transform を動かす） */
+    .card-face {
+      flex: 1; min-width: 0;
       background: rgba(255,253,250,0.72);
       border: 0.5px solid var(--glass-border); border-radius: 18px;
       padding: 30px 26px;
       transition: border-color 0.38s, box-shadow 0.38s;
       position: relative; overflow: hidden;
-      transform-style: preserve-3d;
     }
-    .card::after {
+    .card-face::after {
       content: ''; position: absolute; inset: 0; border-radius: 18px;
       background: linear-gradient(135deg, rgba(255,253,250,0.6) 0%, transparent 60%);
       opacity: 0; transition: opacity 0.38s; pointer-events: none;
     }
-    .card:hover {
-      border-color: var(--glass-border-hover);
-      box-shadow: 0 24px 48px rgba(26,23,20,0.07), 0 0 0 0.5px rgba(200,196,192,0.5);
+    @media (hover: hover) {
+      .card:hover .card-face {
+        border-color: var(--glass-border-hover);
+        box-shadow: 0 24px 48px rgba(26,23,20,0.07), 0 0 0 0.5px rgba(200,196,192,0.5);
+      }
+      .card:hover .card-face::after { opacity: 1; }
     }
-    .card:hover::after { opacity: 1; }
     .card-num {
       font-family: 'Cormorant Garamond', serif;
       font-size: 0.75rem; font-weight: 300; letter-spacing: 0.15em;
@@ -262,8 +267,14 @@
       display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
       gap: 12px;
     }
+    /* 外枠：カーソル判定専用。動かさない */
     .note-link {
       text-decoration: none;
+      display: flex;
+    }
+    /* 内側：見た目とホバーの動き */
+    .note-face {
+      flex: 1; min-width: 0;
       display: flex; flex-direction: column; align-items: center;
       justify-content: center; padding: 20px 10px; border-radius: 14px;
       background: rgba(255,253,250,0.6);
@@ -279,13 +290,15 @@
       font-size: 0.46rem; letter-spacing: 0.14em;
       text-transform: uppercase; color: var(--platinum);
     }
-    .note-link:hover {
-      transform: translateY(-4px) scale(1.03);
-      border-color: var(--glass-border-hover);
-      background: rgba(255,253,250,0.9);
-      box-shadow: 0 12px 28px rgba(26,23,20,0.06);
+    @media (hover: hover) {
+      .note-link:hover .note-face {
+        transform: translateY(-4px) scale(1.03);
+        border-color: var(--glass-border-hover);
+        background: rgba(255,253,250,0.9);
+        box-shadow: 0 12px 28px rgba(26,23,20,0.06);
+      }
+      .note-link:hover .note-num { color: var(--graphite); }
     }
-    .note-link:hover .note-num { color: var(--graphite); }
 
     .section-divider {
       width: 100%; height: 0.5px; position: relative; z-index: 10;
@@ -398,7 +411,6 @@
 
     /* ── Readability boost for main DE3・4 notes ── */
     #note2 .section-marker,
-    #note2 .section-body,
     #note2 .note-label {
       color: #5A554D;
       font-weight: 400;
@@ -410,7 +422,7 @@
       text-shadow: 0 1px 0 rgba(255,255,255,0.72);
     }
 
-    #note2 .note-link {
+    #note2 .note-face {
       background: rgba(255,253,250,0.88);
       border-color: rgba(108,104,98,0.26);
     }
@@ -437,6 +449,15 @@
       .path-title {
         white-space: normal;
       }
+    }
+
+    /* 動きを減らす設定：出現・オープニング・光沢の動きを省いて、すぐ表示する */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .opening-path { display: none; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .hero-title .shimmer { animation: none; }
+      .section-heading, .card-face, .note-face { transition: none; }
     }
 
     @media (max-width: 768px) {
@@ -488,10 +509,6 @@
       <span class="italic">デザイン</span><br>
       ポートフォリオ
     </h1>
-    <p class="hero-desc reveal reveal-d2">
-      デザイン演習で制作したHTML作品と演習ノートを整理し、<br>
-      学習の流れと成果が一目で伝わるよう再設計したポートフォリオ。
-    </p>
     <div class="hero-buttons reveal reveal-d3">
       <a href="#work12" class="btn-primary"><span>作品を見る</span></a>
       <a href="#note2" class="btn-secondary">DE3・4_NOTESへ</a>
@@ -506,28 +523,27 @@
     <div class="reveal">
       <p class="section-marker">Works 01</p>
       <h2 class="section-heading">デザイン演習<em>Ⅰ・Ⅱ</em></h2>
-      <p class="section-body">HTMLの基礎理解から実践ページの作成までをまとめたセクション。各コンテンツの役割が一目で伝わるカード形式で整理しています。</p>
     </div>
     <div class="glass-panel reveal reveal-d1">
       <div class="card-grid">
-        <div class="card">
+        <div class="card"><div class="card-face">
           <div class="card-num">01 / 03</div>
           <h3>HTMLの基礎知識</h3>
           <p>HTML構造の理解と基本タグの学習内容を確認できるページです。</p>
           <a href="./hp1.html" target="_blank" class="card-link">開く</a>
-        </div>
-        <div class="card">
+        </div></div>
+        <div class="card"><div class="card-face">
           <div class="card-num">02 / 03</div>
           <h3>HTMLのwork</h3>
           <p>演習の中で作成した実践的なワークページをまとめています。</p>
           <a href="./hp2.html" target="_blank" class="card-link">開く</a>
-        </div>
-        <div class="card">
+        </div></div>
+        <div class="card"><div class="card-face">
           <div class="card-num">03 / 03</div>
           <h3>テストページ</h3>
           <p>試作や確認用として制作したページを閲覧できます。</p>
           <a href="./test.html" target="_blank" class="card-link">開く</a>
-        </div>
+        </div></div>
       </div>
     </div>
   </div>
@@ -540,19 +556,18 @@
     <div class="reveal">
       <p class="section-marker">Archive 01</p>
       <h2 class="section-heading">演習ノート<em>一覧 Ⅰ</em></h2>
-      <p class="section-body">第一回から第九回までの演習記録。学習の積み重ねが追いやすいよう、均一なグリッドで配置しています。</p>
     </div>
     <div class="glass-panel reveal reveal-d1">
       <div class="notes-grid">
-        <a class="note-link" href="../de12/1.html" target="_blank"><span class="note-num">01</span><span class="note-label">第一回</span></a>
-        <a class="note-link" href="../de12/2.html" target="_blank"><span class="note-num">02</span><span class="note-label">第二回</span></a>
-        <a class="note-link" href="../de12/3.html" target="_blank"><span class="note-num">03</span><span class="note-label">第三回</span></a>
-        <a class="note-link" href="../de12/4.html" target="_blank"><span class="note-num">04</span><span class="note-label">第四回</span></a>
-        <a class="note-link" href="../de12/5.html" target="_blank"><span class="note-num">05</span><span class="note-label">第五回</span></a>
-        <a class="note-link" href="../de12/6.html" target="_blank"><span class="note-num">06</span><span class="note-label">第六回</span></a>
-        <a class="note-link" href="../de12/7.html" target="_blank"><span class="note-num">07</span><span class="note-label">第七回</span></a>
-        <a class="note-link" href="../de12/8.html" target="_blank"><span class="note-num">08</span><span class="note-label">第八回</span></a>
-        <a class="note-link" href="../de12/9html.html" target="_blank"><span class="note-num">09</span><span class="note-label">第九回</span></a>
+        <a class="note-link" href="../de12/1.html" target="_blank"><span class="note-face"><span class="note-num">01</span><span class="note-label">第一回</span></span></a>
+        <a class="note-link" href="../de12/2.html" target="_blank"><span class="note-face"><span class="note-num">02</span><span class="note-label">第二回</span></span></a>
+        <a class="note-link" href="../de12/3.html" target="_blank"><span class="note-face"><span class="note-num">03</span><span class="note-label">第三回</span></span></a>
+        <a class="note-link" href="../de12/4.html" target="_blank"><span class="note-face"><span class="note-num">04</span><span class="note-label">第四回</span></span></a>
+        <a class="note-link" href="../de12/5.html" target="_blank"><span class="note-face"><span class="note-num">05</span><span class="note-label">第五回</span></span></a>
+        <a class="note-link" href="../de12/6.html" target="_blank"><span class="note-face"><span class="note-num">06</span><span class="note-label">第六回</span></span></a>
+        <a class="note-link" href="../de12/7.html" target="_blank"><span class="note-face"><span class="note-num">07</span><span class="note-label">第七回</span></span></a>
+        <a class="note-link" href="../de12/8.html" target="_blank"><span class="note-face"><span class="note-num">08</span><span class="note-label">第八回</span></span></a>
+        <a class="note-link" href="../de12/9html.html" target="_blank"><span class="note-face"><span class="note-num">09</span><span class="note-label">第九回</span></span></a>
       </div>
     </div>
   </div>
@@ -565,28 +580,27 @@
     <div class="reveal">
       <p class="section-marker">Works 02</p>
       <h2 class="section-heading">デザイン演習<em>Ⅲ・Ⅳ</em></h2>
-      <p class="section-body">後半の演習内容を独立したセクションとして追加。Ⅰ・ⅡとⅢ・Ⅳの役割分担を明確に示しています。</p>
     </div>
     <div class="glass-panel reveal reveal-d1">
       <div class="card-grid">
-        <div class="card">
+        <div class="card"><div class="card-face">
           <div class="card-num">01 / 03</div>
           <h3>HTMLの基礎知識 Ⅱ</h3>
           <p>後半の演習で扱った知識や応用内容の確認ページです。</p>
           <a href="./hp3.html" target="_blank" class="card-link">開く</a>
-        </div>
-        <div class="card">
+        </div></div>
+        <div class="card"><div class="card-face">
           <div class="card-num">02 / 03</div>
           <h3>HTMLのwork Ⅱ</h3>
           <p>演習Ⅲ・Ⅳで制作した実践ページを整理したセクションです。</p>
           <a href="./hp4.html" target="_blank" class="card-link">開く</a>
-        </div>
-        <div class="card">
+        </div></div>
+        <div class="card"><div class="card-face">
           <div class="card-num">03 / 03</div>
           <h3>テストページ Ⅱ</h3>
           <p>追加の試作や確認用ページを閲覧できます。</p>
           <a href="./test2.html" target="_blank" class="card-link">開く</a>
-        </div>
+        </div></div>
       </div>
     </div>
   </div>
@@ -599,18 +613,17 @@
     <div class="reveal">
       <p class="section-marker">Archive 02</p>
       <h2 class="section-heading">演習ノート<em>一覧 Ⅱ</em></h2>
-      <p class="section-body">第十回以降のノートを独立表示。ページ全体の情報構造を整理し、見る側が迷わない形にしています。</p>
     </div>
     <div class="glass-panel reveal reveal-d1">
       <div class="notes-grid">
-        <a class="note-link" href="../de34/10.html" target="_blank"><span class="note-num">10</span><span class="note-label">第十回</span></a>
-        <a class="note-link" href="./11.html" target="_blank"><span class="note-num">11</span><span class="note-label">初回</span></a>
-        <a class="note-link" href="./12.html" target="_blank"><span class="note-num">12</span><span class="note-label">FLASK</span></a>
-        <a class="note-link" href="./13.html" target="_blank"><span class="note-num">13</span><span class="note-label">13回</span></a>
-        <a class="note-link" href="./14.html" target="_blank"><span class="note-num">14</span><span class="note-label">アプリ</span></a>
-        <a class="note-link" href="./15.html" target="_blank"><span class="note-num">15</span><span class="note-label">データベース</span></a>
-        <a class="note-link" href="../de34/final assintment.html" target="_blank"><span class="note-num">16</span><span class="note-label">最終課題</span></a>
-    
+        <a class="note-link" href="../de34/10.html" target="_blank"><span class="note-face"><span class="note-num">10</span><span class="note-label">第十回</span></span></a>
+        <a class="note-link" href="./11.html" target="_blank"><span class="note-face"><span class="note-num">11</span><span class="note-label">初回</span></span></a>
+        <a class="note-link" href="./12.html" target="_blank"><span class="note-face"><span class="note-num">12</span><span class="note-label">FLASK</span></span></a>
+        <a class="note-link" href="./13.html" target="_blank"><span class="note-face"><span class="note-num">13</span><span class="note-label">13回</span></span></a>
+        <a class="note-link" href="./14.html" target="_blank"><span class="note-face"><span class="note-num">14</span><span class="note-label">アプリ</span></span></a>
+        <a class="note-link" href="./15.html" target="_blank"><span class="note-face"><span class="note-num">15</span><span class="note-label">データベース</span></span></a>
+        <a class="note-link" href="../de34/final assintment.html" target="_blank"><span class="note-face"><span class="note-num">16</span><span class="note-label">最終課題</span></span></a>
+      </div>
     </div>
   </div>
 </section>
@@ -621,6 +634,10 @@
 </footer>
 
 <script>
+/* 動きを減らす設定 / hover できない端末（タッチ）の判定 */
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canHover = window.matchMedia('(hover: hover)').matches;
+
 /* ── CANVAS BG: flowing liquid grain ── */
 (function(){
   const cv = document.getElementById('bg-canvas');
@@ -739,13 +756,40 @@
   });
 })();
 
-/* ── SCROLL REVEAL ── */
+/* ── SCROLL REVEAL ──
+   判定するのは、動かないセクションの外枠（.container）1つだけ。
+   割合ではなく位置で判定するので、要素の高さに関係なく同じ位置で出る。
+   中の見出し・パネルは .reveal-d1 などの CSS 遅延で順番に出る。 */
 (function(){
-  const els = document.querySelectorAll('.reveal');
+  const groups = [...document.querySelectorAll('.section > .container')];
+  const hero = document.querySelector('.hero > .container');
+  const reveal = el => el.classList.add('is-revealed');
+
+  /* 動きを減らす設定、または IntersectionObserver がないときは、すぐ全部表示する */
+  if (reducedMotion || !('IntersectionObserver' in window)) { groups.forEach(reveal); return; }
+
   const io = new IntersectionObserver(entries => {
-    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('show'); });
-  }, { threshold: 0.12 });
-  els.forEach(el => io.observe(el));
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      reveal(e.target);
+      io.unobserve(e.target);
+    });
+  }, { rootMargin: '0px 0px -15% 0px', threshold: 0 });
+  groups.forEach(g => { if (g !== hero) io.observe(g); });
+
+  /* ファーストビューは、オープニング（4.2s 後から 1.1s で消える）が終わってから判定を始める */
+  if (!hero) return;
+  const opening = document.querySelector('.opening-path');
+  let started = false;
+  const startHero = () => { if (started) return; started = true; io.observe(hero); };
+  if (!opening || getComputedStyle(opening).animationName === 'none') {
+    startHero();
+  } else {
+    opening.addEventListener('animationend', e => {
+      if (e.target === opening && e.animationName === 'openingFadeOut') startHero();
+    });
+    setTimeout(startHero, 5600); /* animationend が来なかったときの保険 */
+  }
 })();
 
 /* ── SCROLL PROGRESS ── */
@@ -759,6 +803,7 @@
 
 /* ── MAGNETIC HEADING ── */
 (function(){
+  if (reducedMotion || !canHover) return;
   document.querySelectorAll('.section-heading').forEach(el => {
     el.addEventListener('mousemove', e => {
       const r = el.getBoundingClientRect();
@@ -774,19 +819,43 @@
   });
 })();
 
-/* ── CARD TILT ── */
+/* ── CARD TILT ──
+   イベントは動かない外枠 .card で受け、動かすのは内側の .card-face だけ。
+   目標値を決めて requestAnimationFrame で少しずつ近づける（インラインの transition は使わない）。 */
 (function(){
+  if (reducedMotion || !canHover) return; /* 傾きは、動きを減らす設定とタッチ端末では付けない */
+  const EASE = 0.16; /* 1フレームで目標との差の何割だけ近づくか */
   document.querySelectorAll('.card').forEach(card => {
+    const face = card.querySelector('.card-face');
+    if (!face) return;
+    const cur = { lift: 0, rx: 0, ry: 0 };
+    const tgt = { lift: 0, rx: 0, ry: 0 };
+    let raf = 0;
+
+    function tick(){
+      let moving = false;
+      for (const k in cur) {
+        const d = tgt[k] - cur[k];
+        if (Math.abs(d) < 0.01) cur[k] = tgt[k];
+        else { cur[k] += d * EASE; moving = true; }
+      }
+      face.style.transform = (cur.lift || cur.rx || cur.ry)
+        ? `translateY(${cur.lift.toFixed(2)}px) rotateX(${cur.rx.toFixed(2)}deg) rotateY(${cur.ry.toFixed(2)}deg)`
+        : '';
+      raf = moving ? requestAnimationFrame(tick) : 0;
+    }
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+
     card.addEventListener('mousemove', e => {
-      const r = card.getBoundingClientRect();
+      const r = card.getBoundingClientRect(); /* 外枠は動かないので、位置の計算もぶれない */
       const x = (e.clientX-r.left)/r.width  - 0.5;
       const y = (e.clientY-r.top) /r.height - 0.5;
-      card.style.transform = `translateY(-6px) rotateX(${-y*5}deg) rotateY(${x*5}deg)`;
-      card.style.transition = 'transform 0.08s ease, border-color 0.38s, box-shadow 0.38s';
+      tgt.lift = -6; tgt.rx = -y*5; tgt.ry = x*5;
+      kick();
     });
-    card.addEventListener('mouseleave', ()=>{
-      card.style.transform = '';
-      card.style.transition = 'transform 0.6s cubic-bezier(0.16,1,0.3,1), border-color 0.38s, box-shadow 0.38s';
+    card.addEventListener('mouseleave', () => {
+      tgt.lift = 0; tgt.rx = 0; tgt.ry = 0;
+      kick();
     });
   });
 })();

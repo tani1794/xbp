@@ -10,6 +10,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Cormorant+Garamond:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 
+  <noscript>
+    <style>
+      .slide-up, .slide-left, .slide-right,
+      .card.reveal .card-motion {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+      }
+    </style>
+  </noscript>
+
   <style>
     * {
       margin: 0;
@@ -269,20 +280,11 @@
 
     .strong-subcopy {
       max-width: 900px;
-      margin: 0 auto 18px;
+      margin: 0 auto 38px;
       font-size: clamp(1.14rem, 2.2vw, 1.52rem);
       line-height: 1.9;
       color: rgba(255,255,255,0.9);
       font-weight: 700;
-    }
-
-    .hero-sub {
-      max-width: 860px;
-      margin: 0 auto 38px;
-      font-size: clamp(0.98rem, 1.8vw, 1.12rem);
-      line-height: 2;
-      color: rgba(255,255,255,0.72);
-      padding-inline: 14px;
     }
 
     .trust-row {
@@ -371,8 +373,32 @@
       align-items: stretch;
     }
 
+    /*
+      カードは役割ごとに4層に分けて、transform どうしが上書きし合わないようにする。
+      .card         … 外枠。出現の判定とカーソルの判定に使う。動かさない
+      .card-motion  … 出現の動き（下から浮き上がる・ぼかしが取れる）
+      .card-float   … ふわふわ動くアニメーション（出現が終わってから始まる）
+      .card-face    … 見た目とホバーの動き
+    */
     .card {
       position: relative;
+      display: flex;
+    }
+
+    .card-motion,
+    .card-float {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+    }
+
+    .card-face {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
       min-height: 320px;
       padding: 24px 22px 22px;
       border: 1px solid rgba(255,255,255,0.1);
@@ -381,41 +407,44 @@
       backdrop-filter: blur(14px);
       box-shadow: var(--shadow);
       overflow: hidden;
-      transform: translateY(0);
-      animation: floatCard 7s ease-in-out infinite;
-      transition: transform var(--ease), border-color var(--ease), background var(--ease), box-shadow var(--ease), opacity var(--ease), filter var(--ease);
+      transition: transform var(--ease), border-color var(--ease), background var(--ease), box-shadow var(--ease);
     }
 
-    .card.reveal {
+    .card.reveal .card-motion {
       opacity: 0;
       transform: translateY(68px);
       filter: blur(8px);
-      animation: none;
+      transition: transform var(--ease), opacity var(--ease), filter var(--ease);
+      transition-delay: var(--reveal-delay, 0ms);
     }
 
-    .card.reveal.visible {
+    /* filter は blur(0) ではなく none にする（ぼかし0でも残すと内側のすりガラスが効かなくなるため） */
+    .card.reveal.visible .card-motion {
       opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
+      transform: none;
+      filter: none;
+    }
+
+    .card.is-floating .card-float {
       animation: floatCard 7s ease-in-out infinite;
     }
 
-    .card:nth-child(2).visible {
+    .card:nth-child(2).is-floating .card-float {
       animation-duration: 8.4s;
       animation-delay: 0.25s;
     }
 
-    .card:nth-child(3).visible {
+    .card:nth-child(3).is-floating .card-float {
       animation-duration: 7.7s;
       animation-delay: 0.5s;
     }
 
-    .card:nth-child(4).visible {
+    .card:nth-child(4).is-floating .card-float {
       animation-duration: 8.8s;
       animation-delay: 0.75s;
     }
 
-    .card::before {
+    .card-face::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -424,7 +453,7 @@
       transition: opacity var(--ease);
     }
 
-    .card::after {
+    .card-face::after {
       content: "";
       position: absolute;
       left: 22px;
@@ -436,24 +465,40 @@
       pointer-events: none;
     }
 
-    .card:hover::before {
-      opacity: 1;
+    /* ホバーの動きは、マウスなどで hover できる端末だけに付ける（タッチでは付けない） */
+    @media (hover: hover) {
+      .card:hover .card-face::before {
+        opacity: 1;
+      }
+
+      .card:hover .card-face {
+        transform: translateY(-10px) scale(1.02);
+        border-color: rgba(255,255,255,0.22);
+        background: linear-gradient(180deg, rgba(255,255,255,0.11), rgba(255,255,255,0.04));
+      }
     }
 
-    .card:hover {
-      transform: translateY(-10px) scale(1.02);
-      border-color: rgba(255,255,255,0.22);
-      background: linear-gradient(180deg, rgba(255,255,255,0.11), rgba(255,255,255,0.04));
-    }
-
-    .card.primary {
+    .card.primary .card-face {
       border-color: rgba(255,255,255,0.18);
       background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.045));
       box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
     }
 
-    .card.recommended {
+    .card.recommended .card-face {
       transform: scale(1.02);
+    }
+
+    /* recommended のカードもホバーで同じように浮き上がらせる */
+    @media (hover: hover) {
+      .card.recommended:hover .card-face {
+        transform: translateY(-10px) scale(1.02);
+      }
+    }
+
+    /* 自動で順番に光る演出。ホバー中のカードには効かせない */
+    .card.is-pulse:not(:hover) .card-face {
+      border-color: rgba(255,255,255,0.32);
+      box-shadow: 0 34px 90px rgba(0,0,0,0.58);
     }
 
     .card-badge {
@@ -526,19 +571,8 @@
       border-color: rgba(255,255,255,0.9);
     }
 
-    .idea-line {
-      margin-top: 34px;
-      text-align: center;
-      font-size: 0.96rem;
-      line-height: 2;
-      color: rgba(255,255,255,0.7);
-      max-width: 900px;
-      margin-inline: auto;
-      padding-inline: 16px;
-    }
-
     .bottom-note {
-      margin-top: 18px;
+      margin-top: 34px;
       text-align: center;
       font-size: 0.82rem;
       letter-spacing: 0.14em;
@@ -648,16 +682,11 @@
         line-height: 1.9;
       }
 
-      .hero-sub {
-        font-size: 0.95rem;
-        line-height: 1.9;
-      }
-
       .cards {
         grid-template-columns: 1fr;
       }
 
-      .card {
+      .card-face {
         min-height: 270px;
       }
 
@@ -687,7 +716,7 @@
       .slide-up,
       .slide-left,
       .slide-right,
-      .card.reveal {
+      .card.reveal .card-motion {
         opacity: 1;
         transform: none;
         filter: none;
@@ -729,11 +758,6 @@
           デザインと設計の成長を記録するポートフォリオ
         </p>
 
-        <p class="hero-sub slide-up">
-          このページは、授業ごとの制作物を並べるだけではなく、デザインと情報の蓄積を一つの流れとして見せるために構成したXBPの入口です。<br>
-          学習記録、設計の変化、表現の成長が段階ごとにたどれるように整理しています。
-        </p>
-
         <div class="trust-row slide-up">
           <div class="trust-chip">Design Archive</div>
           <div class="trust-chip">Process Record</div>
@@ -753,7 +777,7 @@
       <div class="guide-line slide-up">Recommended Route / Start with Design I・II or Design III・IV</div>
 
       <div class="cards">
-        <article class="card primary recommended reveal" data-delay="0">
+        <article class="card primary recommended reveal" data-delay="0"><div class="card-motion"><div class="card-float"><div class="card-face">
           <div class="card-badge">Recommended Start</div>
           <div class="card-number">01 / Design Core</div>
           <h3>デザイン演習Ⅰ・Ⅱ</h3>
@@ -763,47 +787,31 @@
           </p>
           <div class="card-meta">design foundation / first archive / structure record</div>
           <a href="./de12/index.html">Enter</a>
-        </article>
+        </div></div></div></article>
 
-        <article class="card reveal" data-delay="120">
+        <article class="card reveal" data-delay="120"><div class="card-motion"><div class="card-float"><div class="card-face">
           <div class="card-badge">Practice Archive</div>
           <div class="card-number">02 / Fabrication</div>
           <h3>デジタルファブリケーション</h3>
-          <p>
-            制作と実践を通して得た学びをまとめた記録です。<br>
-            手を動かしながら思考を形にしていく過程を見ることができます。
-          </p>
           <div class="card-meta">making process / practical record / fabrication log</div>
           <a href="./digi_fab/index.html">Enter</a>
-        </article>
+        </div></div></div></article>
 
-        <article class="card primary reveal" data-delay="240">
+        <article class="card primary reveal" data-delay="240"><div class="card-motion"><div class="card-float"><div class="card-face">
           <div class="card-badge">Featured Archive</div>
           <div class="card-number">03 / Design Growth</div>
           <h3>デザイン演習Ⅲ・Ⅳ</h3>
-          <p>
-            基礎から一歩進み、設計、表現、振り返りの質を高めていった中盤の蓄積です。<br>
-            作品として見せる意識が強くなった成長の流れが確認できます。
-          </p>
           <div class="card-meta">design growth / reflection record / quality development</div>
           <a href="./de34/index.html">Enter</a>
-        </article>
+        </div></div></div></article>
 
-        <article class="card reveal" data-delay="360">
+        <article class="card reveal" data-delay="360"><div class="card-motion"><div class="card-float"><div class="card-face">
           <div class="card-badge">Advanced Section</div>
           <div class="card-number">04 / Advanced</div>
           <h3>デザイン演習Ⅴ・Ⅵ</h3>
-          <p>
-            後半の発展的な制作と応用の記録です。<br>
-            前段階で蓄積した設計力と表現力が、どのように広がったかを見るためのセクションです。
-          </p>
           <div class="card-meta">advanced archive / applied design / accumulated output</div>
           <a href="./de56/index.html2.html">Enter</a>
-        </article>
-      </div>
-
-      <div class="idea-line slide-up">
-        このアーカイブは、学習記録を並べるためではなく、蓄積された思考と表現を価値として伝えるために設計しています。
+        </div></div></div></article>
       </div>
 
       <div class="bottom-note slide-up">
@@ -830,50 +838,78 @@
     const cards = document.querySelectorAll('.card');
     let autoFocus = 0;
 
+    /* 順番に光る演出。インラインの style は書き換えず、クラスで切り替える。
+       カードにカーソルが乗っている間は切り替えを止める（枠線が勝手に変わらないように）。
+       動きを減らす設定のときは行わない */
     function pulseCards() {
-      cards.forEach((card) => {
-        if (card.classList.contains('primary')) {
-          card.style.borderColor = 'rgba(255,255,255,0.18)';
-        } else {
-          card.style.borderColor = 'rgba(255,255,255,0.1)';
-        }
-        card.style.boxShadow = '';
-      });
-
-      if (cards[autoFocus]) {
-        cards[autoFocus].style.borderColor = 'rgba(255,255,255,0.32)';
-        cards[autoFocus].style.boxShadow = '0 34px 90px rgba(0,0,0,0.58)';
-      }
-
+      if ([...cards].some((card) => card.matches(':hover'))) return;
+      cards.forEach((card) => card.classList.remove('is-pulse'));
+      if (cards[autoFocus]) cards[autoFocus].classList.add('is-pulse');
       autoFocus = (autoFocus + 1) % cards.length;
     }
 
-    pulseCards();
-    setInterval(pulseCards, 1900);
+    if (!prefersReducedMotion) {
+      pulseCards();
+      setInterval(pulseCards, 1900);
+    }
 
     const revealItems = document.querySelectorAll('.slide-up, .slide-left, .slide-right, .card.reveal');
+    const CARD_MOTION_MS = 550; /* --ease の長さ。出現が終わる目安 */
 
     function showImmediately() {
       revealItems.forEach((item) => item.classList.add('visible'));
     }
 
+    /* 出現の動き（.card-motion）が終わってから、ふわふわ動くアニメーションを始める */
+    function startFloatAfterReveal(card, delay) {
+      const motion = card.querySelector('.card-motion');
+      let started = false;
+      const start = () => {
+        if (started) return;
+        started = true;
+        card.classList.add('is-floating');
+      };
+      if (!motion) { start(); return; }
+      motion.addEventListener('transitionend', function onEnd(e) {
+        if (e.target !== motion || e.propertyName !== 'transform') return;
+        motion.removeEventListener('transitionend', onEnd);
+        start();
+      });
+      setTimeout(start, delay + CARD_MOTION_MS + 400); /* transitionend が来なかったときの保険 */
+    }
+
     if (!prefersReducedMotion && 'IntersectionObserver' in window) {
       const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const delay = Number(entry.target.dataset.delay || 0);
-            setTimeout(() => {
-              entry.target.classList.add('visible');
-            }, delay);
-            observer.unobserve(entry.target);
-          }
+        const hits = entries.filter((entry) => entry.isIntersecting).map((entry) => entry.target);
+        /* 同時に画面に入ったカードの中で、いちばん小さい data-delay を 0 として数える。
+           PC で4枚が横に並ぶときは 0/120/240/360ms の等間隔、スマホで1枚ずつ入るときは毎回 0ms になる。
+           間隔は JS のタイマーではなく、CSS の transition-delay（--reveal-delay）で作る */
+        const cardDelays = hits.map((el) => Number(el.dataset.delay || 0));
+        const base = cardDelays.length ? Math.min(...cardDelays) : 0;
+        hits.forEach((el) => {
+          const delay = Number(el.dataset.delay || 0) - base;
+          el.style.setProperty('--reveal-delay', delay + 'ms');
+          el.classList.add('visible');
+          startFloatAfterReveal(el, delay);
+          observer.unobserve(el);
         });
       }, {
         threshold: 0.16,
         rootMargin: '0px 0px -40px 0px'
       });
 
-      revealItems.forEach((item) => observer.observe(item));
+      /* 見出し・文章などの slide-* は、動いたあとの位置で判定される。
+         ページの一番下にある小さな行は、下に 42px ずれた状態だと「下端 -40px」の内側に入れず、
+         いつまでも出ないので、こちらは下端の余白なしで判定する */
+      const slideObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('visible');
+          slideObserver.unobserve(entry.target);
+        });
+      }, { threshold: 0.16 });
+
+      revealItems.forEach((item) => (item.classList.contains('card') ? observer : slideObserver).observe(item));
     } else {
       showImmediately();
     }
