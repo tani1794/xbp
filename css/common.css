@@ -476,6 +476,12 @@ body {
   initial-value: #8a1cff;
 }
 
+@property --dn-gx {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 75%;
+}
+
 .daynight {
   --dn-s: 1;
   --dn-w: calc(112px * var(--dn-s));
@@ -494,8 +500,8 @@ body {
   color: #fff;
   font-family: var(--font-en);
   font-size: calc(15px * var(--dn-s));
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -507,36 +513,45 @@ body {
   width: var(--dn-w);
   height: var(--dn-h);
   border-radius: 999px;
+  /* a clear glass tube: the colour gathers under the knob and thins out
+     toward the far end, as in the reference */
   background:
-    radial-gradient(circle at var(--dn-gx, 78%) 50%, color-mix(in srgb, var(--dn-c) 70%, #fff) 0, transparent 46%),
-    var(--dn-c);
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
+    radial-gradient(64% 150% at var(--dn-gx) 50%,
+      color-mix(in srgb, var(--dn-c) 85%, #fff) 0%,
+      var(--dn-c) 22%,
+      color-mix(in srgb, var(--dn-c) 62%, transparent) 52%,
+      color-mix(in srgb, var(--dn-c) 24%, transparent) 100%),
+    rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
   box-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.5),
-    inset 0 -4px 8px rgba(0, 0, 0, 0.25),
-    0 12px 24px -6px color-mix(in srgb, var(--dn-c) 75%, transparent);
-  transition: border-color 0.3s, box-shadow 0.3s;
+    inset 0 2px 3px rgba(255, 255, 255, 0.55),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.18),
+    0 14px 28px -8px color-mix(in srgb, var(--dn-c) 80%, transparent);
+  -webkit-backdrop-filter: blur(6px) saturate(150%);
+  backdrop-filter: blur(6px) saturate(150%);
+  /* the colour pool travels with the knob, on the same overshooting curve */
+  transition: --dn-gx 500ms cubic-bezier(0.95, 2, 0.55, 0.9), border-color 0.3s, box-shadow 0.3s;
 }
 
-.daynight[aria-checked="true"] { --dn-c: var(--dn-night); --dn-gx: 78%; }
-.daynight[aria-checked="false"] { --dn-c: var(--dn-day); --dn-gx: 22%; }
+.daynight[aria-checked="true"] { --dn-c: var(--dn-night); --dn-gx: 75%; }
+.daynight[aria-checked="false"] { --dn-c: var(--dn-day); --dn-gx: 25%; }
 
 /* colour passes through the same hues as the reference, in 0.25 s */
 .daynight.dn-to-day .dn-track { animation: dn-to-day var(--mode-ms) linear; }
 .daynight.dn-to-night .dn-track { animation: dn-to-night var(--mode-ms) linear; }
 
 @keyframes dn-to-day {
-  0% { --dn-c: #8a1cff; --dn-gx: 78%; }
+  0% { --dn-c: #8a1cff; }
   35% { --dn-c: #d21dc6; }
   65% { --dn-c: #ff7a1a; }
-  100% { --dn-c: #ffcc1a; --dn-gx: 22%; }
+  100% { --dn-c: #ffcc1a; }
 }
 
 @keyframes dn-to-night {
-  0% { --dn-c: #ffcc1a; --dn-gx: 22%; }
+  0% { --dn-c: #ffcc1a; }
   35% { --dn-c: #ff7a1a; }
   65% { --dn-c: #d21dc6; }
-  100% { --dn-c: #8a1cff; --dn-gx: 78%; }
+  100% { --dn-c: #8a1cff; }
 }
 
 .dn-label {
@@ -573,7 +588,7 @@ body {
   -webkit-backdrop-filter: blur(1.5px) saturate(170%);
   backdrop-filter: blur(1.5px) saturate(170%);
   transform: translateX(0);
-  transition: transform 500ms cubic-bezier(0.34, 1.8, 0.64, 1);  /* ≈17% overshoot, settles in 0.5 s */
+  transition: transform 500ms cubic-bezier(0.95, 2, 0.55, 0.9);  /* fitted to the reference knob: half way at 120 ms, end at 250 ms, overshoot, still at 500 ms */
 }
 
 /* reflection arc at the bottom of the bubble */
@@ -599,7 +614,7 @@ body {
   width: calc(26px * var(--dn-s));
   height: calc(26px * var(--dn-s));
   filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.85));
-  transition: opacity 250ms var(--ease-out), transform 500ms cubic-bezier(0.34, 1.8, 0.64, 1);
+  transition: opacity 250ms var(--ease-out), transform 500ms cubic-bezier(0.95, 2, 0.55, 0.9);
 }
 
 .daynight[aria-checked="true"] .dn-sun { opacity: 0; transform: rotate(-90deg) scale(0.5); }
@@ -670,5 +685,14 @@ body {
 
   .tilt {
     transform: none !important;
+  }
+
+  /* day / night switches instantly: no transition object at all */
+  .dn-knob,
+  .dn-icon,
+  .dn-label,
+  .dn-track {
+    transition: none !important;
+    animation: none !important;
   }
 }

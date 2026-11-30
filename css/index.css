@@ -36,6 +36,7 @@
 
 /* ---------- hero ---------- */
 .hero {
+  overflow-x: clip;  /* the panel flies toward the viewer on scroll; keep it from widening the page */
   min-height: 100vh;
   display: flex;
   align-items: center;
