@@ -36,6 +36,7 @@
 
 /* ---------- hero ---------- */
 .hero {
+  overflow-x: clip;  /* the panel flies toward the viewer on scroll; keep it from widening the page */
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -251,7 +252,13 @@
   font-family: var(--font-en);
   font-size: 11px;
   letter-spacing: 0.08em;
-  color: rgba(245, 245, 245, 0.42);
+  color: var(--c-muted);
+  opacity: 0.7;
+}
+
+[data-mode="day"] .archive-card:first-child .card-badge {
+  color: #15161a;
+  background: #ffcc1a;
 }
 
 .archive-card .pill {

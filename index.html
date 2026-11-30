@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-mode="night">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,6 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 
+  <!-- day / night: apply the saved choice before first paint -->
+  <script>try{var m=localStorage.getItem('xbp-daynight');if(m==='day'||m==='night')document.documentElement.setAttribute('data-mode',m);}catch(e){}</script>
   <link rel="stylesheet" href="./css/common.css" />
   <link rel="stylesheet" href="./css/index.css" />
 </head>
@@ -31,7 +33,18 @@
       <a href="#archives">Archives</a>
       <a href="#philosophy">Philosophy</a>
     </nav>
-    <div class="status">Tanisan Portfolio Index</div>
+    <div class="header-actions">
+      <div class="status">Tanisan Portfolio Index</div>
+      <button class="daynight" type="button" role="switch" aria-checked="true" aria-label="夜モード">
+      <span class="dn-track" aria-hidden="true"></span>
+      <span class="dn-label dn-night" aria-hidden="true">Night</span>
+      <span class="dn-label dn-day" aria-hidden="true">Day</span>
+      <span class="dn-knob" aria-hidden="true">
+        <svg class="dn-icon dn-sun" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.6" fill="#fff"/><g stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
+        <svg class="dn-icon dn-moon" viewBox="0 0 24 24" fill="none"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z" fill="#fff"/></svg>
+      </span>
+    </button>
+    </div>
   </header>
 
   <nav class="dot-nav" aria-label="セクション">
@@ -139,6 +152,7 @@
     </footer>
   </main>
 
+  <script src="./js/daynight.js"></script>
   <script src="./js/glass-prism.js"></script>
   <script src="./js/index-scene.js"></script>
 </body>
