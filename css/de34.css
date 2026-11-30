@@ -89,10 +89,23 @@ body {
 .glass {
   background:
     linear-gradient(160deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.5) 46%, rgba(255, 255, 255, 0.66) 100%);
-  box-shadow:
-    var(--c-shadow),
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 0 rgba(17, 17, 19, 0.04);
+  box-shadow: var(--glass-liquid);
+}
+
+/* panels: the lower third is frosted white (reference: Liquid Glass panel) */
+.gallery > .glass {
+  background-image:
+    linear-gradient(180deg, transparent 62%, rgba(255, 255, 255, 0.5) 100%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.5) 46%, rgba(255, 255, 255, 0.66) 100%);
+}
+
+/* faint rainbow dispersion just inside the rim */
+.gallery > .glass::after {
+  opacity: 0.22;
+}
+
+.gallery > .glass.is-hover::after {
+  opacity: 0.85;
 }
 
 /* specular gloss band; slides across on hover */
@@ -119,7 +132,7 @@ body {
 .glass.is-hover {
   -webkit-backdrop-filter: blur(10px) saturate(140%);
   backdrop-filter: blur(10px) saturate(140%);
-  transition: background 0.5s var(--ease-out), border-color 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out);
+  transition: background var(--mode-ms) var(--ease-out), color var(--mode-ms) var(--ease-out), border-color var(--mode-ms) var(--ease-out), box-shadow var(--mode-ms) var(--ease-out);
 }
 
 /* ---------- header ---------- */
@@ -387,7 +400,7 @@ body {
 /* hover feedback without moving the box (moving it pushed the tile out from
    under the cursor, which un-hovered it, which moved it back — a loop) */
 .note-link.is-hover {
-  box-shadow: 0 34px 70px rgba(20, 22, 30, 0.16), inset 0 1px 0 #fff, inset 0 -1px 0 rgba(17, 17, 19, 0.04);
+  box-shadow: var(--glass-liquid), 0 34px 70px rgba(20, 22, 30, 0.12);
 }
 
 .note-num {
@@ -423,6 +436,47 @@ body {
 
 .footer-logo { font-size: 14px; font-weight: 600; }
 .footer-copy { font-size: 12px; font-weight: 300; color: var(--c-muted); }
+
+/* ---------- night (switched by the day / night switch) ---------- */
+[data-mode="night"] body {
+  background: radial-gradient(120% 70% at 70% 30%, #23265a 0%, #10122a 55%, #090a1a 100%) fixed;
+}
+
+[data-mode="night"] .glass {
+  background: linear-gradient(160deg, rgba(60, 62, 120, 0.6) 0%, rgba(24, 26, 60, 0.5) 46%, rgba(36, 38, 84, 0.58) 100%);
+}
+
+[data-mode="night"] .glass::before {
+  background:
+    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.2) 45%, transparent 58%) no-repeat,
+    radial-gradient(120% 70% at 0% 0%, rgba(214, 196, 255, 0.22), transparent 50%);
+  background-size: 260% 100%, 100% 100%;
+  background-position: 140% 0, 0 0;
+}
+
+[data-mode="night"] .glass.is-hover::before { background-position: -40% 0, 0 0; }
+
+[data-mode="night"] .gallery > .glass {
+  background-image:
+    linear-gradient(180deg, transparent 62%, rgba(196, 161, 255, 0.14) 100%),
+    linear-gradient(160deg, rgba(60, 62, 120, 0.6) 0%, rgba(24, 26, 60, 0.5) 46%, rgba(36, 38, 84, 0.58) 100%);
+}
+
+[data-mode="night"] .mono-word { color: #e9e9f6; }
+[data-mode="night"] #scroll-bar { background: #c4a1ff; }
+[data-mode="night"] .btn-primary {
+  background: linear-gradient(180deg, #ffffff 0%, #dcdcef 100%);
+  color: #10122a;
+}
+[data-mode="night"] .btn-secondary { border-color: rgba(255, 255, 255, 0.7); }
+[data-mode="night"] .footer-inner { border-top-color: rgba(255, 255, 255, 0.5); }
+
+.mono-word,
+#scroll-bar,
+.btn-primary,
+.footer-inner {
+  transition: color var(--mode-ms) var(--ease-out), background var(--mode-ms) var(--ease-out), border-color var(--mode-ms) var(--ease-out), transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
+}
 
 /* ---------- responsive ---------- */
 @media (max-width: 1024px) {

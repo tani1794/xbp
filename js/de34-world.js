@@ -55,7 +55,8 @@ function main() {
 
   const camera = new THREE.PerspectiveCamera(mobile ? 52 : 40, window.innerWidth / window.innerHeight, 0.1, 200);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xe6e7ec, 0.55));
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xe6e7ec, 0.55);
+  scene.add(hemi);
   const key = new THREE.DirectionalLight(0xffffff, 1.7);
   key.castShadow = !mobile;
   key.shadow.mapSize.set(1024, 1024);
@@ -318,6 +319,54 @@ function main() {
   }
 
   /* ------------------------------------------------------------------
+     Day / night (driven by the shared switch, js/daynight.js).
+     The world blends between two palettes in 0.25 s — the same time the
+     reference switch takes to change colour.
+     ------------------------------------------------------------------ */
+  const PAL = {
+    day: {
+      bg: new THREE.Color(0xf7f7f5), floor: new THREE.Color(0xf2f2f0), grid: new THREE.Color(1, 1, 1),
+      sky: new THREE.Color(0xffffff), ground: new THREE.Color(0xe6e7ec), hemi: 0.55,
+      key: new THREE.Color(0xffffff), keyI: 1.7, exposure: 1.05, ink: new THREE.Color(0x111113), env: 1
+    },
+    night: {
+      bg: new THREE.Color(0x10122a), floor: new THREE.Color(0x1a1d3d), grid: new THREE.Color(0.34, 0.36, 0.62),
+      sky: new THREE.Color(0x8a8cff), ground: new THREE.Color(0x10122a), hemi: 0.4,
+      key: new THREE.Color(0xc3c8ff), keyI: 0.95, exposure: 0.95, ink: new THREE.Color(0xe2e2f2), env: 0.55
+    }
+  };
+  const envMats = [M.graphite, M.slate, M.leather, M.ceramic, M.copper, M.chrome, floor.material];
+  const modeOf = () => document.documentElement.getAttribute('data-mode') === 'night' ? 1 : 0;
+  let modeMix = modeOf(), modeTarget = modeMix;
+  const tmpC = new THREE.Color();
+  function applyMode(k) {
+    const e = k * k * (3 - 2 * k);                       // smoothstep
+    const a = PAL.day, b = PAL.night;
+    scene.background.lerpColors(a.bg, b.bg, e);
+    scene.fog.color.copy(scene.background);
+    floor.material.color.lerpColors(a.floor, b.floor, e);
+    grid.material.color.lerpColors(a.grid, b.grid, e);
+    hemi.color.lerpColors(a.sky, b.sky, e);
+    hemi.groundColor.lerpColors(a.ground, b.ground, e);
+    hemi.intensity = a.hemi + (b.hemi - a.hemi) * e;
+    key.color.lerpColors(a.key, b.key, e);
+    key.intensity = a.keyI + (b.keyI - a.keyI) * e;
+    renderer.toneMappingExposure = a.exposure + (b.exposure - a.exposure) * e;
+    M.ink.color.lerpColors(a.ink, b.ink, e);
+    const env = a.env + (b.env - a.env) * e;
+    for (const m of envMats) m.envMapIntensity = env;
+  }
+  applyMode(modeMix);
+  window.addEventListener('xbp:mode', ev => {
+    modeTarget = ev.detail && ev.detail.mode === 'night' ? 1 : 0;
+    if (reduce || !(ev.detail && ev.detail.animate)) {
+      modeMix = modeTarget;
+      applyMode(modeMix);
+      if (reduce) render(0);
+    }
+  });
+
+  /* ------------------------------------------------------------------
      Scroll → position on the path
      ------------------------------------------------------------------ */
   const stations = Array.prototype.slice.call(document.querySelectorAll('.station'));
@@ -377,6 +426,12 @@ function main() {
       const mk = 1 - Math.exp(-camDt * 3);
       mouse.sx += (mouse.x - mouse.sx) * mk;
       mouse.sy += (mouse.y - mouse.sy) * mk;
+    }
+
+    if (modeMix !== modeTarget) {
+      const step = camDt / 0.25;
+      modeMix = modeTarget > modeMix ? Math.min(modeTarget, modeMix + step) : Math.max(modeTarget, modeMix - step);
+      applyMode(modeMix);
     }
 
     // camera on the path (+ an entrance fly-in on load)

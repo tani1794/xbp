@@ -149,10 +149,13 @@ img {
   border-radius: var(--radius-card);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
   backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-  box-shadow: var(--c-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: var(--c-text);
+  box-shadow: var(--glass-liquid);
   isolation: isolate;
   transition:
-    background 0.5s var(--ease-out),
+    background var(--mode-ms) var(--ease-out),
+    color var(--mode-ms) var(--ease-out),
+    box-shadow var(--mode-ms) var(--ease-out),
     -webkit-backdrop-filter 0.5s var(--ease-out),
     backdrop-filter 0.5s var(--ease-out),
     border-color 0.5s var(--ease-out);
@@ -361,6 +364,261 @@ a.pill:hover {
   opacity: 1;
   transform: none;
 }
+
+
+/* --------------------------------------------------------------------------
+   Liquid glass (reference: "Liquid Glass UI Kit" images)
+   thick bevel: strong on the top edge, weak on the bottom edge;
+   reflected page colour inside; coloured soft shadow below.
+   Pressed: smaller shadow, brighter rim — never moves.
+   -------------------------------------------------------------------------- */
+:root {
+  --mode-ms: 250ms;              /* colour change, measured from the reference video (≈0.25 s) */
+  --rim-top: rgba(255, 255, 255, 0.55);
+  --rim-bottom: rgba(255, 255, 255, 0.12);
+  --c-glow: rgba(43, 76, 255, 0.45);
+  --c-glow-2: rgba(232, 196, 143, 0.25);
+}
+
+/* composed on the glass element itself, so per-surface token overrides apply */
+.glass {
+  --glass-liquid:
+    var(--c-shadow),
+    inset 0 2px 0 var(--rim-top),
+    inset 0 9px 12px -10px var(--rim-top),
+    inset 0 -1.5px 0 var(--rim-bottom),
+    inset 0 -20px 28px -22px var(--c-glow),
+    0 28px 46px -30px var(--c-glow),
+    0 18px 40px -32px var(--c-glow-2);
+  --glass-liquid-pressed:
+    0 10px 24px rgba(0, 0, 0, 0.18),
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.9),
+    inset 0 10px 14px -10px rgba(255, 255, 255, 0.75),
+    inset 0 -1.5px 0 var(--rim-bottom),
+    inset 0 -20px 28px -22px var(--c-glow),
+    0 12px 22px -16px var(--c-glow);
+}
+
+.glass:active {
+  box-shadow: var(--glass-liquid-pressed);
+}
+
+/* index · night (default): blue inner reflection, gold rim tint */
+[data-theme="index"] {
+  --rim-top: rgba(232, 212, 178, 0.5);
+  --c-glow: rgba(43, 76, 255, 0.5);
+  --c-glow-2: rgba(232, 196, 143, 0.22);
+}
+
+/* index · day: the bubble background stays exactly as it is; the glass
+   surfaces turn into bright liquid glass with dark text and a warm glow */
+[data-mode="day"] [data-theme="index"] {
+  --c-accent: #ffcc33;
+  --c-glow: rgba(255, 184, 0, 0.5);
+  --c-glow-2: rgba(255, 214, 102, 0.3);
+  --rim-top: rgba(255, 255, 255, 0.95);
+  --rim-bottom: rgba(255, 255, 255, 0.35);
+}
+
+[data-mode="day"] [data-theme="index"] .glass {
+  --c-text: #15161a;
+  --c-muted: #4a4c55;
+  --c-accent: #8a5a00;
+  --c-glass-fill: rgba(255, 255, 255, 0.8);
+  --c-glass-fill-hover: rgba(255, 255, 255, 0.88);
+  --c-glass-stroke: rgba(255, 255, 255, 0.95);
+  --c-chip-fill: rgba(21, 22, 26, 0.06);
+  --c-shadow: 0 30px 70px rgba(0, 0, 0, 0.4);
+}
+
+/* de34 · day (default): faint blue + gold shadows on white */
+[data-theme="de34"] {
+  --rim-top: rgba(255, 255, 255, 1);
+  --rim-bottom: rgba(255, 255, 255, 0.6);
+  --c-glow: rgba(127, 178, 255, 0.35);
+  --c-glow-2: rgba(255, 196, 77, 0.28);
+}
+
+/* de34 · night */
+[data-mode="night"] [data-theme="de34"] {
+  --c-bg: #10122a;
+  --c-text: #f3f3f7;
+  --c-muted: #a9abc2;
+  --c-accent: #c4a1ff;
+  --c-accent-soft: #9b6bff;
+  --c-glass-fill: rgba(30, 32, 70, 0.55);
+  --c-glass-fill-hover: rgba(40, 42, 90, 0.66);
+  --c-glass-stroke: rgba(255, 255, 255, 0.2);
+  --c-chip-fill: rgba(255, 255, 255, 0.08);
+  --c-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+  --rim-top: rgba(214, 196, 255, 0.45);
+  --rim-bottom: rgba(255, 255, 255, 0.1);
+  --c-glow: rgba(123, 60, 255, 0.5);
+  --c-glow-2: rgba(80, 110, 255, 0.25);
+  color-scheme: dark;
+}
+
+body {
+  transition: background-color var(--mode-ms) var(--ease-out), color var(--mode-ms) var(--ease-out);
+}
+
+/* --------------------------------------------------------------------------
+   Day / night switch (reference: Spline day-night toggle)
+   Measured from the reference video (24 fps):
+   - colour + background change ≈ 0.25 s (night→day 4.21–4.46 s, day→night 2.92–3.17 s)
+   - knob overshoots then settles in ≈ 0.5 s
+   - colour order: violet → magenta → orange → yellow (and back)
+   - label and icon cross-fade; the knob is a clear glass bubble ≈1.27× the track height
+   -------------------------------------------------------------------------- */
+@property --dn-c {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #8a1cff;
+}
+
+.daynight {
+  --dn-s: 1;
+  --dn-w: calc(112px * var(--dn-s));
+  --dn-h: calc(44px * var(--dn-s));
+  --dn-k: calc(56px * var(--dn-s));
+  --dn-travel: calc(var(--dn-w) - var(--dn-k) + 12px * var(--dn-s));
+  --dn-day: #ffcc1a;
+  --dn-night: #8a1cff;
+  position: relative;
+  flex: none;
+  width: calc(var(--dn-w) + 12px * var(--dn-s));
+  height: var(--dn-k);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-family: var(--font-en);
+  font-size: calc(15px * var(--dn-s));
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dn-track {
+  position: absolute;
+  left: calc(6px * var(--dn-s));
+  top: calc((var(--dn-k) - var(--dn-h)) / 2);
+  width: var(--dn-w);
+  height: var(--dn-h);
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at var(--dn-gx, 78%) 50%, color-mix(in srgb, var(--dn-c) 70%, #fff) 0, transparent 46%),
+    var(--dn-c);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.5),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.25),
+    0 12px 24px -6px color-mix(in srgb, var(--dn-c) 75%, transparent);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.daynight[aria-checked="true"] { --dn-c: var(--dn-night); --dn-gx: 78%; }
+.daynight[aria-checked="false"] { --dn-c: var(--dn-day); --dn-gx: 22%; }
+
+/* colour passes through the same hues as the reference, in 0.25 s */
+.daynight.dn-to-day .dn-track { animation: dn-to-day var(--mode-ms) linear; }
+.daynight.dn-to-night .dn-track { animation: dn-to-night var(--mode-ms) linear; }
+
+@keyframes dn-to-day {
+  0% { --dn-c: #8a1cff; --dn-gx: 78%; }
+  35% { --dn-c: #d21dc6; }
+  65% { --dn-c: #ff7a1a; }
+  100% { --dn-c: #ffcc1a; --dn-gx: 22%; }
+}
+
+@keyframes dn-to-night {
+  0% { --dn-c: #ffcc1a; --dn-gx: 22%; }
+  35% { --dn-c: #ff7a1a; }
+  65% { --dn-c: #d21dc6; }
+  100% { --dn-c: #8a1cff; --dn-gx: 78%; }
+}
+
+.dn-label {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  line-height: 1;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+  transition: opacity 220ms var(--ease-out);
+  pointer-events: none;
+}
+
+.dn-night { left: calc(22px * var(--dn-s)); }
+.dn-day { right: calc(20px * var(--dn-s)); }
+.daynight[aria-checked="true"] .dn-day,
+.daynight[aria-checked="false"] .dn-night { opacity: 0; }
+
+/* the clear glass bubble knob */
+.dn-knob {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--dn-k);
+  height: var(--dn-k);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.05) 0 52%, rgba(255, 255, 255, 0.16) 76%, rgba(255, 255, 255, 0.5) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -6px 10px -4px rgba(255, 255, 255, 0.4),
+    0 8px 16px rgba(0, 0, 0, 0.25);
+  -webkit-backdrop-filter: blur(1.5px) saturate(170%);
+  backdrop-filter: blur(1.5px) saturate(170%);
+  transform: translateX(0);
+  transition: transform 500ms cubic-bezier(0.34, 1.8, 0.64, 1);  /* ≈17% overshoot, settles in 0.5 s */
+}
+
+/* reflection arc at the bottom of the bubble */
+.dn-knob::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 7%;
+  height: 24%;
+  border-radius: 50%;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.7);
+  opacity: 0.85;
+}
+
+.daynight[aria-checked="true"] .dn-knob {
+  transform: translateX(var(--dn-travel));
+}
+
+/* sun and moon images inside the knob: they swap as it slides */
+.dn-icon {
+  position: absolute;
+  width: calc(26px * var(--dn-s));
+  height: calc(26px * var(--dn-s));
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.85));
+  transition: opacity 250ms var(--ease-out), transform 500ms cubic-bezier(0.34, 1.8, 0.64, 1);
+}
+
+.daynight[aria-checked="true"] .dn-sun { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+.daynight[aria-checked="true"] .dn-moon { opacity: 1; transform: none; }
+.daynight[aria-checked="false"] .dn-sun { opacity: 1; transform: none; }
+.daynight[aria-checked="false"] .dn-moon { opacity: 0; transform: rotate(60deg) scale(0.5); }
+
+/* hover / pressed: light only — the switch never moves on hover */
+.daynight:hover .dn-track { border-color: rgba(255, 255, 255, 0.75); box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.6), inset 0 -4px 8px rgba(0, 0, 0, 0.25), 0 14px 30px -6px var(--dn-c); }
+.daynight:active .dn-track { box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.85), inset 0 -4px 8px rgba(0, 0, 0, 0.3), 0 6px 14px -6px var(--dn-c); }
+.daynight:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 4px; border-radius: 999px; }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.site-header .daynight { --dn-s: 0.78; }
 
 /* --------------------------------------------------------------------------
    Responsive
